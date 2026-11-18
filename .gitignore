@@ -1,0 +1,30 @@
+# large directories and regenerating data
+data/fastq/
+references/
+work/
+results/
+logs/
+
+# handle large files in unexpected places
+*.fastq
+*.fastq.gz
+*.sra
+*.bam
+*.bai
+*.sam
+*.vcf
+*.vcf.gz
+*.tbi
+*.rds
+slurm-*.out
+
+# R/Python session and cache files
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+.ipynb_checkpoints/
+
+# OS / editor files
+.DS_Store
+*.swp
