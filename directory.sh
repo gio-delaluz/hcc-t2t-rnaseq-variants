@@ -17,6 +17,7 @@ mkdir -p config/
 mkdir -p envs/
 
 # SLURM scripts for pipelines
+mkdir -p scripts/references
 mkdir -p scripts/data
 mkdir -p scripts/qc
 mkdir -p scripts/alignment
@@ -29,7 +30,7 @@ mkdir -p scripts/deconvolution
 mkdir -p work/{trimmed,alignment,variant}
 
 # results
-mkdir -p results/qc/{fastqc,star,featurecounts,multiqc}     # FastQC/MultiQC, STAR Log.final.out
+mkdir -p results/qc/{fastp, multiqc}     # FastQC/MultiQC, STAR Log.final.out
 mkdir -p results/alignment  # sorted + indexed BAMs (delete once DGE and VC done?)
 mkdir -p results/counts     # featureCounts matrix input for DGE and deconvolution
 mkdir -p results/dge
@@ -37,6 +38,7 @@ mkdir -p results/variant/{pon,calls,filtered,lifted,annotated} # filtered and an
 mkdir -p results/deconvolution
 
 # log files
+mkdir -p logs/references
 mkdir -p logs/data
 mkdir -p logs/qc
 mkdir -p logs/alignment

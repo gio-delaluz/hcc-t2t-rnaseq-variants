@@ -9,3 +9,4 @@ dependencies:
   - fastqc=0.13.0
   - fastp=1.4.0
   - multiqc=1.35
+  - wget=1.25

@@ -1,9 +1,9 @@
 # large directories and regenerating data
-data/fastq/
-references/
-work/
-results/
-logs/
+/data/fastq/
+/references/
+/work/
+/results/
+/logs/
 
 # handle large files in unexpected places
 *.fastq
