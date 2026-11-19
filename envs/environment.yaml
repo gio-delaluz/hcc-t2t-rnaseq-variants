@@ -5,7 +5,6 @@ channels:
 
 dependencies:
   - python=3.12
-  - sra-tools
   - pigz=2.8
   - fastqc=0.13.0
   - fastp=1.4.0
