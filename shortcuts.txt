@@ -1,0 +1,23 @@
+
+-- Miniconda Environments --
+module load miniconda3/4.9.2
+conda create -n liver # create an environment
+conda env list
+source /software/miniconda3/4.9.2/bin/activate liver # required for every terminal launch
+conda install PACKAGE_NAME(S)
+conda info --envs
+
+-- Interactive Sessions --
+interactive -p interactive --time 8:00:00 --cpus-per-task 16 --mem=24g
+interactive -p interactive --time 8:00:00 -cpus-per-task 32 --mem-per-cpu=32GB
+
+-- Submitting Jobs on Bluehive --
+sbatch script.sh
+squeue -u <YourNetID>
+
+cancel <JobID> # terminate job
+
+-- Helpful Commands --
+du -h PATHS # summarize file space of a given path
+tree -L 2 # print out of the current file structure
+squeue -u $USER
