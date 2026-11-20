@@ -34,13 +34,21 @@ READ2="$INDIR/${SRR}_2.fastq.gz"
 OUT1="$OUTDIR/${SRR}_1.trimmed.fastq.gz"
 OUT2="$OUTDIR/${SRR}_2.trimmed.fastq.gz"
 
-# (1) skip samples that were already trimmed
+# skip samples that were already trimmed
 if [[ -s "$OUT1" && -s "$OUT2" ]]; then
     echo "$SRR already trimmed, skipping"
     exit 0
 fi
 
-# (2) run fastp, writing to intermediate .partial files to catch job failures
+# check if the raw reads exist
+for f in "$READ1" "$READ2"; do
+    if [[ ! -s "$f" ]]; then
+        echo "Missing or empty input: $f" >&2
+        exit 1
+    fi
+done
+
+# (1) run fastp, writing to intermediate .partial files to catch job failures
 fastp \
     --in1 "$READ1" \
     --in2 "$READ2" \
@@ -57,5 +65,7 @@ fastp \
 # (3) fastp finished successfully, so rename to final name
 mv "$OUTDIR/${SRR}_1.partial.fastq.gz" "$OUT1"
 mv "$OUTDIR/${SRR}_2.partial.fastq.gz" "$OUT2"
+
+rm -f "$READ1" "$READ2"
 
 echo "$SRR successfully trimmed"

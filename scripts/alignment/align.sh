@@ -46,14 +46,6 @@ READ1="$INDIR/${SRR}_1.trimmed.fastq.gz"
 READ2="$INDIR/${SRR}_2.trimmed.fastq.gz"
 BAM="$OUTDIR/${SRR}.aligned.sorted.bam"
 
-# make sure the trimmed reads and the index exist
-for f in "$READ1" "$READ2" "$INDEX/SA"; do
-    if [[ ! -s "$f" ]]; then
-        echo "Missing or empty input: $f" >&2
-        exit 1
-    fi
-done
-
 # skip samples that were already aligned
 if [[ -s "$BAM" ]]; then
     if [[ ! -s "${BAM}.bai" ]]; then
@@ -63,6 +55,14 @@ if [[ -s "$BAM" ]]; then
     echo "$SRR already aligned, skipping"
     exit 0
 fi
+
+# make sure the trimmed reads and the index exist
+for f in "$READ1" "$READ2" "$INDEX/SA"; do
+    if [[ ! -s "$f" ]]; then
+        echo "Missing or empty input: $f" >&2
+        exit 1
+    fi
+done
 
 # cleared failed STAR runs
 rm -rf "$WORK/${SRR}_"*
@@ -101,5 +101,11 @@ cp "$WORK/${SRR}_SJ.out.tab"         "$QCDIR/${SRR}_SJ.out.tab"
 
 # quick check
 grep -E "Uniquely mapped reads %|Mismatch rate per base" "$QCDIR/${SRR}_Log.final.out"
+
+# cleanup
+samtools quickcheck "$BAM" # check if BAM is intact before deletion
+
+rm -f "$READ1" "$READ2"
+rm -rf "$WORK/${SRR}__STARgenome" "$WORK/${SRR}__STARpass1"
 
 echo "$SRR successfully aligned"
