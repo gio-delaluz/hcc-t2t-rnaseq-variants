@@ -23,6 +23,10 @@ VARIANT_DIR=references/variant
 SOURCES=references/sources.txt
 DBSNP="$VARIANT_DIR/chm13v2.0_dbSNPv155.vcf.gz"
 
+if [[ -s "$DBSNP" && -s "${DBSNP}.tbi" ]]; then
+    echo "dbSNP already present, skipping"; exit 0
+fi
+
 mkdir -p "$VARIANT_DIR"
 
 # download dbSNP and its index

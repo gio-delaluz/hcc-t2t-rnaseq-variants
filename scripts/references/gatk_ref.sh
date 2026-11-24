@@ -26,6 +26,11 @@ GTF=references/genome/hs1.ncbiRefSeq.gtf
 DICT=references/genome/hs1.dict
 EXONS=references/genome/hs1.exons.interval_list
 
+# gatk_ref.sh
+if [[ -s "$DICT" && -s "$EXONS" ]]; then
+    echo "GATK reference files already present, skipping"; exit 0
+fi
+
 # (1) sequence dictionary
 gatk CreateSequenceDictionary -R "$GENOME" -O "$DICT"
 

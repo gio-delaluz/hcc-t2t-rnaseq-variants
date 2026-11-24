@@ -29,6 +29,10 @@ SOURCES=references/sources.txt
 GENOME="$GENOME_DIR/hs1.fa"
 GTF="$GENOME_DIR/hs1.ncbiRefSeq.gtf"
 
+if [[ -s "$GENOME.fai" && -s "$GTF" ]]; then
+    echo "genome and annotation already present, skipping"; exit 0
+fi
+
 mkdir -p "$GENOME_DIR"
 
 # (1) genome: download, verify checksum, decompress, index

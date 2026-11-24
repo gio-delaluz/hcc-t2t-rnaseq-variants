@@ -34,6 +34,10 @@ RAW="$VARIANT_DIR/$FILE"
 AF_ONLY="$VARIANT_DIR/1kgp.chm13v2.2504.af_only.vcf.gz"
 COMMON="$VARIANT_DIR/1kgp.chm13v2.2504.common_snps.vcf.gz"
 
+if [[ -s "${COMMON}.tbi" && -s "${AF_ONLY}.tbi" ]]; then
+    echo "germline resource already present, skipping"; exit 0
+fi
+
 mkdir -p "$VARIANT_DIR"
 
 echo "(1) downloading: $(date)"
@@ -64,5 +68,5 @@ bcftools view -h "$KGP/$FILE" | grep "^##contig" | head -3
 echo "Sites in germline resource: $(bcftools index -n "$AF_ONLY")"
 echo "Common SNPs: $(bcftools index -n "$COMMON")"
 
-rm -f $RAW" "${RAW}.csi"
+rm -f "$RAW" "${RAW}.csi"
 echo "Sucessfully remove raw phased panel: $RAW"
