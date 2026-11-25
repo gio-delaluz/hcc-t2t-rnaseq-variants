@@ -12,8 +12,8 @@
 # Output: data/fastq/<SRR>_1.fastq.gz, data/fastq/<SRR>_2.fastq.gz
 # Usage: sbatch scripts/data/data.sh
 
-eval "$(conda shell.bash hook)"
-conda activate liver
+eval "$(micromamba shell hook -s bash)"
+micromamba activate liver
 
 set -euo pipefail
 
@@ -29,6 +29,7 @@ mkdir -p "$OUTDIR" "$TMP" "$LOGS"
 SRR=$(awk "NR == $SLURM_ARRAY_TASK_ID" "$ACC_LIST")
 
 echo "Working on $SRR"
+echo "Started: $(date)"
 
 READ1="$OUTDIR/${SRR}_1.fastq.gz"
 READ2="$OUTDIR/${SRR}_2.fastq.gz"
@@ -63,4 +64,5 @@ mv "$TMP/${SRR}_1.fastq.gz" "$TMP/${SRR}_2.fastq.gz" "$OUTDIR/"
 # (4) delete all temporary files created
 rm -rf "$TMP/$SRR"
 
+echo "Finished: $(date) (elapsed: $((SECONDS / 60)) min)"
 echo "$SRR successfully fetched and compressed"

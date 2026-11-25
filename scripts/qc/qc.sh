@@ -28,6 +28,7 @@ mkdir -p "$OUTDIR" "$REPORTS"
 SRR=$(awk "NR == $SLURM_ARRAY_TASK_ID" "$ACC_LIST")
 
 echo "Working on $SRR"
+echo "Started: $(date)"
 
 READ1="$INDIR/${SRR}_1.fastq.gz"
 READ2="$INDIR/${SRR}_2.fastq.gz"
@@ -62,10 +63,11 @@ fastp \
     --html "$REPORTS/${SRR}.fastp.html" \
     --json "$REPORTS/${SRR}.fastp.json"
 
-# (3) fastp finished successfully, so rename to final name
+# (2) fastp finished successfully, so rename to final name
 mv "$OUTDIR/${SRR}_1.partial.fastq.gz" "$OUT1"
 mv "$OUTDIR/${SRR}_2.partial.fastq.gz" "$OUT2"
 
 rm -f "$READ1" "$READ2"
 
+echo "Finished: $(date) (elapsed: $((SECONDS / 60)) min)"
 echo "$SRR successfully trimmed"

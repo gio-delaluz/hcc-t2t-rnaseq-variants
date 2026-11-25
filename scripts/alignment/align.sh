@@ -3,7 +3,7 @@
 #SBATCH --array=1
 #SBATCH --time=04:00:00
 #SBATCH --cpus-per-task=24
-#SBATCH --mem=64G
+#SBATCH --mem=60G
 #SBATCH --output=logs/alignment/align_%A_%a.log   # MainArrayJobID_TaskIndex.log
 
 
@@ -41,6 +41,7 @@ mkdir -p "$WORK" "$OUTDIR" "$QCDIR"
 SRR=$(awk "NR == $SLURM_ARRAY_TASK_ID" "$ACC_LIST")
 
 echo "Working on $SRR"
+echo "Started: $(date)"
 
 READ1="$INDIR/${SRR}_1.trimmed.fastq.gz"
 READ2="$INDIR/${SRR}_2.trimmed.fastq.gz"
@@ -108,4 +109,5 @@ samtools quickcheck "$BAM" # check if BAM is intact before deletion
 rm -f "$READ1" "$READ2"
 rm -rf "$WORK/${SRR}__STARgenome" "$WORK/${SRR}__STARpass1"
 
+echo "Finished: $(date) (elapsed: $((SECONDS / 60)) min)"
 echo "$SRR successfully aligned"
