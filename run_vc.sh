@@ -10,8 +10,8 @@ set -euo pipefail
 
 N_SAMPLES=$(grep -c . data/metadata/SRR_Acc_List.txt)
 N_PATIENTS=$(awk -F'\t' '$3 == "normal"' data/metadata/samples.tsv | wc -l)
-PREP_ARRAY="1-${N_SAMPLES}%30"       # 4 CPUs x 30 = 120-core limit
-PATIENT_ARRAY="1-${N_PATIENTS}%25"   # 4 CPUs x 25 = 100-core
+PREP_ARRAY="1-${N_SAMPLES}%50"       # 2 CPUs x 50 = 100-core
+PATIENT_ARRAY="1-${N_PATIENTS}%50"   # 2 CPUs x 50 = 100-core
 
 GENOME_FAI=references/genome/hs1.fa.fai
 GENOME_DICT=references/genome/hs1.dict
@@ -50,6 +50,7 @@ LOG="logs/pipeline/variant_$(date +%Y%m%d_%H%M%S).log"
 {
     echo "submitted:    $(date)"
     echo "preprocess:   $prep"
+    echo "multiqc:      $multiqc"
     echo "pon_normals:  $normals"
     echo "pon:          $pon"
     echo "call:         $call"

@@ -2,7 +2,7 @@
 #SBATCH --job-name=preprocess_vc
 #SBATCH --array=1
 #SBATCH --time=08:00:00
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=30G
 #SBATCH --output=logs/variant/preprocess_%A_%a.log
 
@@ -30,27 +30,21 @@ GENOME=references/genome/hs1.fa
 DBSNP=references/variant/chm13v2.0_dbSNPv155.vcf.gz
 WORK=work/variant
 QCDIR=results/qc/markdup
-JAVA_OPTS="-Xmx24g -XX:ParallelGCThreads=2"
+JAVA_OPTS="-Xmx24g -XX:ParallelGCThreads=1"
 
 SRR=$(awk "NR == $SLURM_ARRAY_TASK_ID" "$ACC_LIST")
-
-# out of range check for accession number
-if [[ -z "$SRR" ]]; then
-    echo "No accession on line $SLURM_ARRAY_TASK_ID of $ACC_LIST" >&2
-    exit 1
-fi
-
-TMP="$WORK/tmp/$SRR"
-mkdir -p "$WORK" "$QCDIR" "$TMP"
-
-echo "Working on $SRR"
-echo "Started: $(date)"
 
 IN_CRAM="results/alignment/${SRR}.aligned.sorted.cram"
 MARKDUP="$WORK/${SRR}.markdup.bam"
 SPLIT="$WORK/${SRR}.split.bam"
 TABLE="$WORK/${SRR}.recal_table"
 RECAL="$WORK/${SRR}.recal.cram"
+
+# out of range check for accession number
+if [[ -z "$SRR" ]]; then
+    echo "No accession on line $SLURM_ARRAY_TASK_ID of $ACC_LIST" >&2
+    exit 1
+fi
 
 # check if cram and references exist
 for f in "$IN_CRAM" "$GENOME" "${GENOME%.fa}.dict" "$DBSNP" "${DBSNP}.tbi"; do
@@ -65,6 +59,12 @@ if [[ -s "$RECAL" && -s "${RECAL}.crai" ]]; then
     echo "$SRR already prepared, skipping"
     exit 0
 fi
+
+TMP="$WORK/tmp/$SRR"
+mkdir -p "$WORK" "$QCDIR" "$TMP"
+
+echo "Working on $SRR"
+echo "Started: $(date)"
 
 # (1) flags duplicates
 gatk --java-options "$JAVA_OPTS" MarkDuplicates \

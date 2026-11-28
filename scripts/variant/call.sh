@@ -2,7 +2,7 @@
 #SBATCH --job-name=mutect2
 #SBATCH --array=1
 #SBATCH --time=8:00:00
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=10G
 #SBATCH --output=logs/variant/call_%A_%a.log
 
@@ -38,7 +38,7 @@ PON=results/variant/pon/pon.vcf.gz
 CALLS=results/variant/calls
 FILTERED=results/variant/filtered
 F1R2=work/variant/f1r2
-JAVA_OPTS="-Xmx8g"
+JAVA_OPTS="-Xmx8g -XX:ParallelGCThreads=1"
 AF_MISSING=0.0002    # 1/(2N): one allele copy among 2,504 1KGP samples
 
 PATIENT=$(printf "P%02d" "$SLURM_ARRAY_TASK_ID")

@@ -2,7 +2,7 @@
 #SBATCH --job-name=pon_normals
 #SBATCH --array=1
 #SBATCH --time=6:00:00
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=8G
 #SBATCH --output=logs/variant/pon_normals_%A_%a.log
 
@@ -24,7 +24,7 @@ GENOME=references/genome/hs1.fa
 GERMLINE=references/variant/1kgp.chm13v2.2504.af_only.vcf.gz
 OUTDIR=work/variant/pon_calls
 TMP=work/variant/tmp/pon_$SLURM_ARRAY_TASK_ID
-JAVA_OPTS="-Xmx4g"
+JAVA_OPTS="-Xmx4g -XX:ParallelGCThreads=1" 
 AF_MISSING=0.0002    # 1/(2N): one allele copy among 2,504 1KGP samples
 
 mkdir -p "$OUTDIR" "$TMP"
