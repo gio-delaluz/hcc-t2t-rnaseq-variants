@@ -32,6 +32,7 @@ submit() { sbatch --parsable --kill-on-invalid-dep=yes "$@"; }
 
 # per sample, preprocess CRAM in GATK (MarkDuplicates -> SplitNCigarReads -> BaseRecalibrator -> ApplyBQSR)
 prep=$(submit       --array="$PREP_ARRAY"                                   scripts/variant/preprocess.sh)
+multiqc=$(submit    --dependency=afterany:$prep                             scripts/qc/multiqc.sh)
 
 # per normal sample, run GATK Mutect2
 normals=$(submit    --array="$PATIENT_ARRAY" --dependency=afterok:$prep     scripts/variant/pon_normals.sh)
@@ -47,12 +48,12 @@ mkdir -p logs/pipeline
 LOG="logs/pipeline/variant_$(date +%Y%m%d_%H%M%S).log"
 
 {
-    echo "submitted:   $(date)"
-    echo "preprocess:  $prep"
-    echo "pon_normals: $normals"
-    echo "pon:         $pon"
-    echo "call:        $call"
-    echo "annotate:    $annotate"
+    echo "submitted:    $(date)"
+    echo "preprocess:   $prep"
+    echo "pon_normals:  $normals"
+    echo "pon:          $pon"
+    echo "call:         $call"
+    echo "annotate:     $annotate"
 } > "$LOG"
 
 echo "All variant calling jobs submitted and IDs saved to $LOG"
