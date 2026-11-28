@@ -16,20 +16,22 @@ PATIENT_ARRAY="1-${N_PATIENTS}%5"
 submit() { sbatch --parsable --kill-on-invalid-dep=yes "$@"; }
 
 # samples independently run through (Download -> QC -> STAR Alignment -> VC Preprocessing)
-data=$(submit   --array="$SAMPLE_ARRAY"                                     scripts/data/data.sh)
-qc=$(submit     --array="$SAMPLE_ARRAY" --dependency=aftercorr:$data        scripts/qc/qc.sh)
-align=$(submit  --array="$SAMPLE_ARRAY" --dependency=aftercorr:$qc          scripts/alignment/align.sh)
-cram=$(submit   --array="$SAMPLE_ARRAY" --dependency=aftercorr:$align       scripts/alignment/cram.sh)
+data=$(submit       --array="$SAMPLE_ARRAY"                                     scripts/data/data.sh)
+qc=$(submit         --array="$SAMPLE_ARRAY" --dependency=aftercorr:$data        scripts/qc/qc.sh)
+align=$(submit      --array="$SAMPLE_ARRAY" --dependency=aftercorr:$qc          scripts/alignment/align.sh)
+multiqc=$(submit    --dependency=afterany:$align                                scripts/qc/multiqc.sh)
+cram=$(submit       --array="$SAMPLE_ARRAY" --dependency=aftercorr:$align       scripts/alignment/cram.sh)
 
 mkdir -p logs/pipeline
 LOG="logs/pipeline/alignment_$(date +%Y%m%d_%H%M%S).log"
 
 {
-    echo "submitted:   $(date)"
-    echo "data:        $data"
-    echo "qc:          $qc"
-    echo "align:       $align"
-    echo "cram:        $cram"
+    echo "submitted:    $(date)"
+    echo "data:         $data"
+    echo "qc:           $qc"
+    echo "align:        $align"
+    echo "multiqc:      $multiqc"
+    echo "cram:         $cram"
 } > "$LOG"
 
 echo "All alignment pipeline jobs submitted and IDs saved to $LOG"
