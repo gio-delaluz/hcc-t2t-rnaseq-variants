@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=mutect2
 #SBATCH --array=1
-#SBATCH --time=12:00:00
+#SBATCH --time=8:00:00
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
+#SBATCH --mem=10G
 #SBATCH --output=logs/variant/call_%A_%a.log
 
 # call.sh - somatic calling for one patient: tumor vs matched normal with Mutect2,
@@ -11,17 +11,18 @@
 #           then the reference paper's thresholds (PASS, TLOD > 6.3, depth >= 14 tumor / >= 8 normal).
 
 # Input:  data/metadata/samples.tsv
-#         work/variant/<SRR>.recal.bam (this patient's tumor and normal)
+#         work/variant/<SRR>.recal.cram (+ .crai) (this patient's tumor and normal)
 #         results/variant/pon/pon.vcf.gz
-#         references/genome/hs1.fa (+ .fai, .dict)
+#         references/genome/hs1.fa (+ .fai, .dict)   required to read CRAM
 #         references/variant/1kgp.chm13v2.2504.af_only.vcf.gz (+ .tbi)          germline resource
 #         references/variant/1kgp.chm13v2.2504.common_snps.vcf.gz (+ .tbi)      contamination sites
-# Output: results/variant/calls/<patient>.unfiltered.vcf.gz (+ .tbi, .stats)    all Mutect2 candidates
-#         results/variant/filtered/<patient>.filtered.vcf.gz (+ .tbi)           labeled by FilterMutectCalls
+# Output: results/variant/filtered/<patient>.filtered.vcf.gz (+ .tbi)           all candidates, labeled
 #         results/variant/filtered/<patient>.pass.vcf.gz (+ .tbi)               final call set
-#         work/variant/f1r2/<patient>.{f1r2,orientation}.tar.gz
+#         work/variant/f1r2/<patient>.orientation.tar.gz
 #         work/variant/f1r2/<patient>.{contamination,segments}.table
-# Usage:  sbatch --array=1-50%10 scripts/variant/call.sh   (task N = patient P0N)
+# Temporary: results/variant/calls/<patient>.unfiltered.vcf.gz (+ .tbi, .stats),
+#            work/variant/f1r2/<patient>.f1r2.tar.gz, work/variant/tmp/call_<patient>/
+#            (deleted once filtering succeeds)
 
 set -euo pipefail
 
@@ -37,7 +38,7 @@ PON=results/variant/pon/pon.vcf.gz
 CALLS=results/variant/calls
 FILTERED=results/variant/filtered
 F1R2=work/variant/f1r2
-JAVA_OPTS="-Xmx12g"
+JAVA_OPTS="-Xmx8g"
 AF_MISSING=0.0002    # 1/(2N): one allele copy among 2,504 1KGP samples
 
 PATIENT=$(printf "P%02d" "$SLURM_ARRAY_TASK_ID")
@@ -67,7 +68,7 @@ if [[ -s "$PASSED" && -s "${PASSED}.tbi" ]]; then
 fi
 
 # make sure all inputs exist
-for f in "work/variant/${TUMOR}.recal.bam" "work/variant/${NORMAL}.recal.bam" \
+for f in "work/variant/${TUMOR}.recal.cram" "work/variant/${NORMAL}.recal.cram" \
          "$PON" "$GERMLINE" "$COMMON"; do
     if [[ ! -s "$f" ]]; then
         echo "Missing input: $f" >&2
@@ -78,8 +79,8 @@ done
 # (1) tumor vs matched normal; -normal takes the normal's read-group sample name (its SRR)
 gatk --java-options "$JAVA_OPTS" Mutect2 \
     -R "$GENOME" \
-    -I "work/variant/${TUMOR}.recal.bam" \
-    -I "work/variant/${NORMAL}.recal.bam" \
+    -I "work/variant/${TUMOR}.recal.cram" \
+    -I "work/variant/${NORMAL}.recal.cram" \
     -normal "$NORMAL" \
     --germline-resource "$GERMLINE" \
     --af-of-alleles-not-in-resource "$AF_MISSING" \
@@ -97,7 +98,8 @@ gatk --java-options "$JAVA_OPTS" LearnReadOrientationModel \
 # (3) measure allele counts at common SNPs in the tumor and the normal
 for SRR in "$TUMOR" "$NORMAL"; do
     gatk --java-options "$JAVA_OPTS" GetPileupSummaries \
-        -I "work/variant/${SRR}.recal.bam" \
+        -I "work/variant/${SRR}.recal.cram" \
+        -R "$GENOME" \
         -V "$COMMON" \
         -L "$COMMON" \
         --tmp-dir "$TMP" \
@@ -133,6 +135,8 @@ bcftools view \
     "$FILTERED_VCF"
 bcftools index -t "$PASSED"
 
+rm -f "$F1R2/${PATIENT}.f1r2.tar.gz"
+rm -f "$UNFILTERED" "${UNFILTERED}.tbi" "${UNFILTERED}.stats"
 rm -rf "$TMP"
 
 echo "$PATIENT: $(bcftools view -H -f PASS "$FILTERED_VCF" | wc -l) PASS after FilterMutectCalls"

@@ -1,16 +1,17 @@
 #!/bin/bash
 #SBATCH --job-name=pon_normals
 #SBATCH --array=1
-#SBATCH --time=12:00:00
+#SBATCH --time=6:00:00
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
+#SBATCH --mem=8G
 #SBATCH --output=logs/variant/pon_normals_%A_%a.log
 
 # pon_normals.sh - runs Mutect2 on one normal sample by itself (first step of the panel of normals).
 
-# Input:  data/metadata/samples.tsv):  $1 srr   $2 gsm   $3 condition   $4 patient
-#         work/variant/<SRR>.recal.bam (normals only, from preprocess.sh)
+# Input:  data/metadata/samples.tsv  $1 srr   $2 gsm   $3 condition   $4 patient
+#         work/variant/<SRR>.recal.cram (normals only, from preprocess.sh)
 #         references/genome/hs1.fa (+ .fai, .dict)
+#         references/variant/1kgp.chm13v2.2504.af_only.vcf.gz (+ .tbi)   germline resource
 # Output: work/variant/pon_calls/<SRR>.vcf.gz (+ .tbi, .stats)
 # Usage:  sbatch --array=1-50%10 scripts/variant/pon_normals.sh   (one task per normal)
 
@@ -23,7 +24,8 @@ GENOME=references/genome/hs1.fa
 GERMLINE=references/variant/1kgp.chm13v2.2504.af_only.vcf.gz
 OUTDIR=work/variant/pon_calls
 TMP=work/variant/tmp/pon_$SLURM_ARRAY_TASK_ID
-JAVA_OPTS="-Xmx12g"
+JAVA_OPTS="-Xmx4g"
+AF_MISSING=0.0002    # 1/(2N): one allele copy among 2,504 1KGP samples
 
 mkdir -p "$OUTDIR" "$TMP"
 
@@ -38,7 +40,7 @@ fi
 echo "Working on normal $SRR"
 echo "Started: $(date)"
 
-BAM="work/variant/${SRR}.recal.bam"
+CRAM="work/variant/${SRR}.recal.cram"
 VCF="$OUTDIR/${SRR}.vcf.gz"
 
 # skip if already called
@@ -47,16 +49,17 @@ if [[ -s "$VCF" && -s "${VCF}.tbi" ]]; then
     exit 0
 fi
 
-if [[ ! -s "$BAM" ]]; then
-    echo "Missing input: $BAM (run preprocess.sh first)" >&2
-    exit 1
-fi
+for f in "$CRAM" "$GERMLINE" "${GERMLINE}.tbi"; do
+    if [[ ! -s "$f" ]]; then
+        echo "Missing input: $f" >&2
+        exit 1
+    fi
+done
 
 # (1) call variants in the normal on its own; --max-mnp-distance 0 is required for panels of normals
-AF_MISSING=0.0002    # 1/(2N): one allele copy among 2,504 1KGP samples
 gatk --java-options "$JAVA_OPTS" Mutect2 \
     -R "$GENOME" \
-    -I "$BAM" \
+    -I "$CRAM" \
     --germline-resource "$GERMLINE" \
     --af-of-alleles-not-in-resource "$AF_MISSING" \
     --max-mnp-distance 0 \

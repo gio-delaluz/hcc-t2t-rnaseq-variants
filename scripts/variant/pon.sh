@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=pon
-#SBATCH --time=12:00:00
+#SBATCH --time=4:00:00
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --output=logs/variant/pon_%j.log
@@ -34,6 +34,7 @@ for vcf in "$CALLS"/*.vcf.gz; do
     VCF_ARGS+=(-V "$vcf")
 done
 echo "Building panel from $(( ${#VCF_ARGS[@]} / 2 )) normals"
+echo "Started: $(date)"
 
 # (2) GenomicsDBImport needs regions (-L); use every chromosome in the genome
 cut -f1 "${GENOME}.fai" > "$TMP/chromosomes.list"
@@ -55,3 +56,4 @@ gatk --java-options "$JAVA_OPTS" CreateSomaticPanelOfNormals \
 rm -rf "$TMP"
 
 echo "Panel of normals: $OUTDIR/pon.vcf.gz"
+echo "Finished: $(date) (elapsed: $((SECONDS / 60)) min)"
