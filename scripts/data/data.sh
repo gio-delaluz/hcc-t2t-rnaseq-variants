@@ -34,6 +34,12 @@ echo "Started: $(date)"
 READ1="$OUTDIR/${SRR}_1.fastq.gz"
 READ2="$OUTDIR/${SRR}_2.fastq.gz"
 
+# skip if this sample is already fully processed (aligned and converted to CRAM)
+if [[ -s "results/alignment/${SRR}.aligned.sorted.cram" ]]; then
+    echo "$SRR already aligned (CRAM exists), skipping"
+    exit 0
+fi
+
 if [[ -s $READ1 && -s $READ2 ]]; then
     echo "$SRR already downloaded, skipping"
     exit 0

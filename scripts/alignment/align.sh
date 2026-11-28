@@ -47,6 +47,12 @@ READ1="$INDIR/${SRR}_1.trimmed.fastq.gz"
 READ2="$INDIR/${SRR}_2.trimmed.fastq.gz"
 BAM="$OUTDIR/${SRR}.aligned.sorted.bam"
 
+# skip if this sample is already fully processed (aligned and converted to CRAM)
+if [[ -s "results/alignment/${SRR}.aligned.sorted.cram" ]]; then
+    echo "$SRR already aligned (CRAM exists), skipping"
+    exit 0
+fi
+
 # skip samples that were already aligned
 if [[ -s "$BAM" ]]; then
     if [[ ! -s "${BAM}.bai" ]]; then
