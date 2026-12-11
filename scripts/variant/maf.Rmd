@@ -1,0 +1,79 @@
+---
+title: "maf"
+output: html_document
+---
+
+```{r}
+# install R packages if needed
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")
+}
+
+if (!requireNamespace("maftools", quietly = TRUE)) {
+  BiocManager::install("maftools", update=FALSE, ask=FALSE)
+}
+```
+
+```{r}
+# load packages
+library(maftools)
+```
+
+```{r}
+# Global Variables
+MAF_PATH = "C:/Users/giova/OneDrive/Documents/liver-cancer-t2t-rnaseq-research/results/variant/maf"
+FIGURE_PATH = "C:/Users/giova/OneDrive/Documents/liver-cancer-t2t-rnaseq-research/results/variant/figures"
+```
+
+
+```{r}
+# Run once for merged MAF file generation
+
+maf_files = list.files(path = MAF_PATH, pattern = "\\.maf$", full.names = TRUE)
+
+mymaf = maftools::merge_mafs(
+  mafs = maf_files,
+  verbose = TRUE
+)
+
+maftools::write.mafSummary(
+  maf = mymaf, 
+  basename = file.path(MAF_PATH, "mymaf")
+)
+```
+
+```{r}
+MAF_FILE = file.path(MAF_PATH, "mymaf_maftools.maf")
+  
+maf <- read.maf(
+  maf = MAF_FILE,
+  verbose = TRUE
+)
+```
+
+```{r}
+
+png(file.path(FIGURE_PATH, "maf_summary.png"), width = 2560, height = 1440, res=300)
+plotmafSummary(maf = maf, rmOutlier = TRUE, addStat = 'median', dashboard = TRUE, titvRaw = FALSE)
+dev.off()
+```
+
+```{r}
+png(file.path(FIGURE_PATH, "oncoplot.png"), width = 2560, height = 1440, res = 300)
+oncoplot(maf = maf, top = 20)
+dev.off()
+```
+
+```{r}
+png(file.path(FIGURE_PATH, "transition_transversion.png"), width = 2560, height = 1440, res=300)
+laml.titv = titv(maf = maf, plot = FALSE, useSyn = TRUE)
+plotTiTv(res = laml.titv)
+dev.off
+```
+
+```{r}
+png(file.path(FIGURE_PATH, "somatic_interactions.png"), width = 2560, height= 1440, res=300)
+somaticInteractions(maf = maf, top = 25, pvalue = c(0.05, 0.1))
+dev.off()
+```
+
