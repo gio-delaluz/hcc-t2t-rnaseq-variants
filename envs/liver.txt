@@ -1,5 +1,0 @@
-python=3.12
-pigz=2.8
-fastqc=0.13.0
-fastp=1.4.0
-multiqc=1.35
