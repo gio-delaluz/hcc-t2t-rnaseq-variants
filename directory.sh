@@ -4,48 +4,34 @@ mkdir -p data/metadata  # SRA_Acc_List, SraRunTable.csv, samples.tsv (patient/tu
 mkdir -p data/fastq     # compressed FASTQs (read-only, delete after alignment)
 
 # references (e.g., annotation files)
-mkdir -p references/genome      # T2T FASTA + GTFs
-mkdir -p references/indices/star
-mkdir -p references/variant     # dbSNP, COSMIC, germline resource
-mkdir -p references/liftover    # T2T → GRCh38 chain file
-mkdir -p references/scrna       # single-cell references for BayesPrism
+mkdir -p references/genome          # T2T-CHM13v2.0 (UCSC hs1) FASTA, Ensembl CHM13 GFF3 + softmasked FASTA for VEP
+mkdir -p references/indices/star_t2t
+mkdir -p references/variant         # dbSNP v155, 1KGP germline resource and common SNPs (CHM13)
 
 # config
 mkdir -p config/
 
-# miniconda environment
+# micromamba environments
 mkdir -p envs/
 
 # SLURM scripts for pipelines
-mkdir -p scripts/references
-mkdir -p scripts/data
-mkdir -p scripts/qc
-mkdir -p scripts/alignment
-mkdir -p scripts/counts
-mkdir -p scripts/dge
-mkdir -p scripts/variant
-mkdir -p scripts/deconvolution
+mkdir -p scripts/{references,data,qc,alignment,variant}
 
 # intermediate files (safe to delete)
 mkdir -p work/{trimmed,alignment,variant}
 
-# results
-mkdir -p results/qc/{fastp, multiqc}     # FastQC/MultiQC, STAR Log.final.out
-mkdir -p results/alignment  # sorted + indexed BAMs (delete once DGE and VC done?)
-mkdir -p results/counts     # featureCounts matrix input for DGE and deconvolution
-mkdir -p results/dge
-mkdir -p results/variant/{pon,calls,filtered,lifted,annotated} # filtered and annotated VCFs
-mkdir -p results/deconvolution
+# intermediate files (safe to delete)
+mkdir -p work/{sra,trimmed,alignment}
+mkdir -p work/variant/{f1r2,tmp,pon_calls}
 
-# log files
-mkdir -p logs/references
-mkdir -p logs/data
-mkdir -p logs/qc
-mkdir -p logs/alignment
-mkdir -p logs/counts
-mkdir -p logs/dge
-mkdir -p logs/variant
-mkdir -p logs/deconvolution
+# results
+mkdir -p results/qc/{fastp,multiqc,star,markdup}
+mkdir -p results/alignment                                   # sorted + indexed CRAMs
+mkdir -p results/variant/{pon,calls,filtered,annotated,maf}  # panel of normals, filtered + annotated VCFs, MAFs
+
+# figures, logs
+mkdir -p figures
+mkdir -p logs/{references,data,qc,alignment,variant,pipeline}
 
 # each person makes their own directory
 mkdir -p analysis/
